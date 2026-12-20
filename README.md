@@ -1,55 +1,63 @@
-# Botonera para Android
+# 🎛️ Botonera
 
-App de botonera de sonidos: 10 botones, cada uno con un audio propio de hasta 15 segundos
-que se puede cortar en cualquier momento.
+Botonera de sonidos (soundboard) para Android. Hasta **10 botones**, cada uno con un audio propio de **hasta 15 segundos** que se puede cortar en cualquier momento. Los sonidos se guardan en el propio celular, sin depender del navegador.
 
-Los sonidos se guardan **como archivos dentro de la app** (carpeta privada de Android),
-no en el navegador. Borrar datos de Chrome no los afecta. Solo se pierden si desinstalás la app
-o borrás sus datos desde Ajustes, y para eso está el respaldo (botón 💾).
+## Funcionalidades
 
-## Cómo obtener el APK (sin instalar nada en tu PC)
+- **10 botones personalizables**: nombre y color a elección.
+- **Cargar audios** desde el celular (MP3, WAV, M4A, OGG…) o **grabarlos con el micrófono** (corte automático a los 15 s).
+- **Recorte**: elegís qué fragmento conservar, con vista de la forma de onda.
+- **Ecualizador de 5 bandas** (60 Hz, 230 Hz, 910 Hz, 3.6 kHz, 14 kHz) con presets: Plano, Graves+, Agudos+, Voz y Radio.
+- **Volumen por sonido**, con control automático para evitar la distorsión.
+- **Probar en vivo** el sonido con los efectos aplicados antes de guardarlo.
+- **Reproducción**: tocar un botón lo reproduce, tocarlo de nuevo lo corta. Botón **■ Parar** para cortar todo, modo "Uno a la vez" y volumen general.
+- **Guardar un sonido en el dispositivo** como archivo WAV (`Documentos/Botonera`).
+- **Respaldo**: exporta e importa toda la botonera en un único archivo `.botonera`.
+- **Almacenamiento persistente**: los sonidos se guardan como archivos dentro de la app. Borrar los datos del navegador no los afecta.
 
-1. Creá un repositorio en GitHub (puede ser privado).
-2. Subí **todo el contenido de esta carpeta** (incluida la carpeta oculta `.github`).
-   Si la subís arrastrando archivos en la web de GitHub y `.github` no aparece,
-   usá GitHub Desktop o `git push` desde la terminal.
-3. Entrá a la pestaña **Actions** del repositorio. El flujo "Compilar APK" arranca solo
-   (o lo lanzás con "Run workflow"). Tarda unos 5–8 minutos.
-4. Cuando termine en verde, abrí esa ejecución y bajá el artefacto **botonera-apk**
-   (es un .zip con `app-debug.apk`).
-5. Pasá el APK al celular (Drive, cable, WhatsApp, etc.) y abrilo.
-   Android va a pedir permiso para "instalar apps de orígenes desconocidos": aceptalo para
-   el programa desde el que lo abrís.
+## Cómo obtener el APK
 
-## Uso
+No hace falta instalar nada en la PC: GitHub compila la app automáticamente.
 
-- Tocá un espacio con **+** para agregar un sonido: elegí un archivo de audio, ponele nombre y color.
-- Si el audio dura más de 15 s, elegís desde dónde empieza el fragmento.
-- Tocá un botón para reproducir; tocalo de nuevo para cortarlo. **■ Parar** corta todo.
-- **✎ Editar** permite cambiar nombre, color o sonido, o borrar un botón.
-- **💾 Respaldo**: exporta toda la botonera a un archivo `.botonera` (lo guardás en Drive,
-  Archivos, etc.) e importa uno para restaurarla o pasarla a otro celular.
+1. Entrá a la pestaña **Actions** de este repositorio.
+2. Abrí la última ejecución de **Compilar APK** (tiene que estar en verde).
+3. Bajá el artefacto **botonera-apk** (un .zip que contiene `app-debug.apk`).
+4. Pasá el APK al celular y abrilo. Android va a pedir permiso para instalar de orígenes desconocidos.
+
+La compilación se lanza sola con cada `git push` a la rama `main`, o a mano con **Run workflow**.
+
+## Permisos de la app
+
+- **Micrófono**: solo se usa cuando tocás **🎙 Grabar**.
+- **Almacenamiento (Android 12 o anterior)**: para guardar sonidos en `Documentos/Botonera`. En versiones más nuevas no hace falta.
+
+## Tecnología
+
+- Aplicación web en HTML, CSS y JavaScript sin dependencias, en `www/index.html`.
+- Web Audio API para la reproducción, el ecualizador (filtros biquad) y el renderizado de los efectos.
+- [Capacitor](https://capacitorjs.com/) para empaquetarla como app Android, con los plugins Filesystem y Share.
+- GitHub Actions para compilar el APK.
 
 ## Compilar en tu PC (opcional)
 
-Requisitos: Node 22+, JDK 21 y Android Studio (SDK).
+Requisitos: Node 22+, JDK 21 y Android Studio con el SDK de Android.
 
 ```
 npm install
 npx cap add android
 npx capacitor-assets generate --android
 npx cap sync android
-npx cap open android      # compilar y ejecutar desde Android Studio
+npx cap open android
 ```
 
-## Cambiar la app
+Después hay que agregar los permisos de micrófono y almacenamiento al `AndroidManifest.xml` generado, como hace el paso "Permisos de Android" de `.github/workflows/build-apk.yml`.
 
-Todo el código de la app está en `www/index.html`. Después de editarlo, hacé `git push`
-y GitHub genera un APK nuevo. Para cambiar el nombre o el identificador
-(`com.fede.botonera`), editá `capacitor.config.json`.
+## Modificar la app
+
+Todo el código está en `www/index.html`. Después de editarlo, un `git push` genera un APK nuevo. Para cambiar el nombre o el identificador (`com.fede.botonera`), editá `capacitor.config.json`.
 
 ## Notas
 
-- El APK es de tipo *debug*: se instala sin problema, pero no sirve para subir a Play Store
-  (para eso hace falta firmarlo como *release*).
+- El APK es de tipo *debug*: se instala sin problema, pero no sirve para publicar en Play Store (para eso hay que firmarlo como *release*).
 - Para actualizar la app, instalá el APK nuevo encima: los sonidos se conservan.
+- Si necesitás desinstalarla, exportá antes un respaldo desde el botón 💾: al desinstalar se borran los sonidos.
